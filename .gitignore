@@ -1,0 +1,9 @@
+.streamlit/secrets.toml
+.env
+data/datasets.sqlite3
+data/datasets.sqlite3-shm
+data/datasets.sqlite3-wal
+data/uploads/*
+!data/uploads/.gitkeep
+__pycache__/
+*.py[cod]
