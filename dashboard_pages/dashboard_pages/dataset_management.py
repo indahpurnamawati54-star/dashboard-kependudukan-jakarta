@@ -16,16 +16,20 @@ def render():
 
     if uploaded_file is not None:
         if st.button("Simpan Dataset"):
-            try:
-                uploaded_file.seek(0)
+            dataset_id = storage.new_dataset_id()
+            filename = storage.original_filename(uploaded_file.name)
+            storage_path = None
 
+            try:
                 storage_path = storage.save_dataset(
-                    uploaded_file.name,
+                    dataset_id,
+                    filename,
                     uploaded_file.getvalue()
                 )
 
                 database.add_dataset(
-                    uploaded_file.name,
+                    dataset_id,
+                    filename,
                     storage_path
                 )
 
@@ -33,6 +37,12 @@ def render():
                 st.rerun()
 
             except Exception as error:
+                if storage_path:
+                    try:
+                        storage.remove_saved_file(storage_path)
+                    except Exception:
+                        pass
+
                 st.error(f"Gagal menyimpan dataset: {error}")
 
     st.subheader("Dataset tersimpan")
@@ -52,9 +62,14 @@ def render():
         with col2:
             if st.button("Hapus", key=f"hapus_{dataset['id']}"):
                 try:
-                    database.delete_dataset(dataset["id"])
+                    storage.delete_dataset_file(
+                        dataset["storage_path"]
+                    )
+
+                    database.remove_dataset(dataset["id"])
+
                     st.success("Dataset berhasil dihapus.")
                     st.rerun()
 
                 except Exception as error:
-                    st.error(f"Gagal menghapus: {error}")
+                    st.error(f"Gagal menghapus dataset: {error}")
