@@ -1,5 +1,3 @@
-
-
 import streamlit as st
 import database
 import storage
@@ -20,6 +18,7 @@ def render():
         if st.button("Simpan Dataset"):
             try:
                 uploaded_file.seek(0)
+
                 storage_path = storage.save_dataset(
                     uploaded_file.name,
                     uploaded_file.getvalue()
@@ -56,5 +55,6 @@ def render():
                     database.delete_dataset(dataset["id"])
                     st.success("Dataset berhasil dihapus.")
                     st.rerun()
+
                 except Exception as error:
                     st.error(f"Gagal menghapus: {error}")
